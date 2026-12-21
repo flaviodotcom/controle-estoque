@@ -27,7 +27,7 @@ public class ProdutoEntity extends PanacheEntity {
 
     @NotNull(message = "Insira o preço do produto")
     @DecimalMin(value = "0.01", message = "O preço do produto precisa ser maior que 0")
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal preco;
 
     @NotNull(message = "Insira a quantidade do produto")

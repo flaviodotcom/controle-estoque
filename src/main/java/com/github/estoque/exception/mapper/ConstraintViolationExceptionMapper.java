@@ -18,7 +18,7 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
     public Response toResponse(ConstraintViolationException exception) {
         Map<String, String> mapErrorMessage = ConstraintViolationExceptionInterpolateMessage.mapErrorMessage(exception);
 
-        ModelMessage errorMessage = new ModelMessage("Ops... Parece algo está faltando!",
+        ModelMessage errorMessage = new ModelMessage("Ops... Parece que algo está faltando!",
                 exception.getMessage().length() > 100
                         ? Objects.requireNonNull(mapErrorMessage).get("message")
                         : exception.getMessage(),
