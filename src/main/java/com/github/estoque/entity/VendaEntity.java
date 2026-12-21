@@ -1,7 +1,6 @@
 package com.github.estoque.entity;
 
 import com.github.estoque.exception.QuantidadeInvalidaException;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -15,7 +14,7 @@ import java.util.Objects;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "venda")
-public class VendaEntity extends PanacheEntity {
+public class VendaEntity extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "produto_id", nullable = false)

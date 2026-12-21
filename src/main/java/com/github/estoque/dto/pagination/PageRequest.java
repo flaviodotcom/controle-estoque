@@ -14,7 +14,7 @@ public record PageRequest(
         int size,
 
         @QueryParam("sortBy")
-        @DefaultValue("receivedAt")
+        @DefaultValue("id")
         String sortBy,
 
         @QueryParam("sort")

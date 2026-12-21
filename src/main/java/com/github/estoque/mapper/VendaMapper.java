@@ -2,16 +2,26 @@ package com.github.estoque.mapper;
 
 import com.github.estoque.dto.VendaDTO;
 import com.github.estoque.entity.VendaEntity;
+import jakarta.enterprise.context.ApplicationScoped;
+import lombok.AllArgsConstructor;
 import org.mapstruct.Mapper;
 
 import java.util.List;
 
-@Mapper(componentModel = "cdi")
-public interface VendaMapper {
-    VendaDTO toDTO(VendaEntity venda);
+@ApplicationScoped
+@AllArgsConstructor
+public class VendaMapper {
 
-    List<VendaDTO> toDTO(List<VendaEntity> vendaEntities);
+    private final ProdutoMapper produtoMapper;
 
-    VendaEntity toEntity(VendaDTO VendaDTO);
-
+    public VendaDTO toDTO(VendaEntity entity) {
+        if (entity == null) return null;
+        return VendaDTO.builder()
+                .id(entity.getId())
+                .produto(produtoMapper.toDTO(entity.getProduto()))
+                .quantidade(entity.getQuantidade())
+                .dataVenda(entity.getDataVenda())
+                .total(entity.getTotal())
+                .build();
+    }
 }

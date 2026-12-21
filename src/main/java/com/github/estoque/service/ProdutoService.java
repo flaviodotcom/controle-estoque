@@ -4,6 +4,7 @@ import com.github.estoque.dto.ProdutoDTO;
 import com.github.estoque.dto.filters.ProdutoFilter;
 import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.dto.pagination.PageResponse;
+import com.github.estoque.entity.ProdutoEntity;
 
 public interface ProdutoService {
 
@@ -12,6 +13,8 @@ public interface ProdutoService {
     PageResponse<ProdutoDTO> findByFilters(ProdutoFilter filters, PageRequest pageRequest);
 
     ProdutoDTO findById(Long id);
+
+    ProdutoEntity findByIdInternal(Long id);
 
     void update(Long id, ProdutoDTO produto);
 

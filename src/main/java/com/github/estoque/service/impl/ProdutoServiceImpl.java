@@ -4,6 +4,7 @@ import com.github.estoque.dto.ProdutoDTO;
 import com.github.estoque.dto.filters.ProdutoFilter;
 import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.dto.pagination.PageResponse;
+import com.github.estoque.entity.ProdutoEntity;
 import com.github.estoque.enumeration.SortDirection;
 import com.github.estoque.exception.DataCadastroAlteracaoException;
 import com.github.estoque.mapper.ProdutoMapper;
@@ -39,6 +40,11 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
+    public ProdutoEntity findByIdInternal(Long id) {
+        return produtoRepository.findByIdOptional(id).orElseThrow(NotFoundException::new);
+    }
+
+    @Override
     @Transactional(rollbackOn = Exception.class)
     public ProdutoDTO save(ProdutoDTO produto) {
         var produtoEntity = mapper.toEntity(produto);
@@ -53,8 +59,7 @@ public class ProdutoServiceImpl implements ProdutoService {
             throw new DataCadastroAlteracaoException("Não é possível alterar a data de cadastro de um produto");
         }
         var produto = produtoRepository.findById(id);
-        var produtoAtualizado = mapper.toEntity(produtoDTO, produto);
-        produtoAtualizado.persist();
+        mapper.updateEntity(produtoDTO, produto);
     }
 
     @Override

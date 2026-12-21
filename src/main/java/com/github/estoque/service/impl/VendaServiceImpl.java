@@ -6,11 +6,10 @@ import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.dto.pagination.PageResponse;
 import com.github.estoque.entity.VendaEntity;
 import com.github.estoque.mapper.VendaMapper;
-import com.github.estoque.repository.ProdutoRepository;
 import com.github.estoque.repository.VendaRepository;
+import com.github.estoque.service.ProdutoService;
 import com.github.estoque.service.VendaService;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 import lombok.AllArgsConstructor;
@@ -21,7 +20,7 @@ public class VendaServiceImpl implements VendaService {
 
     private final VendaMapper mapper;
     private final VendaRepository vendaRepository;
-    private final ProdutoRepository produtoRepository;
+    private final ProdutoService produtoService;
 
     @Override
     public PageResponse<VendaDTO> findByFilters(VendaFilter filters, PageRequest pageRequest) {
@@ -47,13 +46,10 @@ public class VendaServiceImpl implements VendaService {
     @Override
     @Transactional(rollbackOn = Exception.class)
     public VendaDTO save(VendaDTO novaVenda) {
-        var produto = produtoRepository.findById(novaVenda.produto().id());
-        if (produto == null) {
-            throw new EntityNotFoundException("Produto não encontrado");
-        }
+        var produto = produtoService.findByIdInternal(novaVenda.produto().id());
         produto.reduzirEstoque(novaVenda.quantidade());
         var venda = new VendaEntity(produto, novaVenda.quantidade());
-        venda.persist();
+        vendaRepository.persist(venda);
         return mapper.toDTO(venda);
     }
 }

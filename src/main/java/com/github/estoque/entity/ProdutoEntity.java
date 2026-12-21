@@ -1,8 +1,7 @@
 package com.github.estoque.entity;
 
+import com.github.estoque.entity.validator.ProdutoValidator;
 import com.github.estoque.exception.EstoqueInsuficienteException;
-import com.github.estoque.exception.QuantidadeInvalidaException;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -17,9 +16,9 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PUBLIC)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "produto")
-public class ProdutoEntity extends PanacheEntity {
+public class ProdutoEntity extends BaseEntity {
 
     @NotBlank(message = "Insira o nome do produto")
     @Column(nullable = false)
@@ -45,13 +44,27 @@ public class ProdutoEntity extends PanacheEntity {
     private Long version;
 
     public void reduzirEstoque(Integer quantidade) {
-        if (quantidade == null || quantidade <= 0) {
-            throw new QuantidadeInvalidaException("A quantidade deve ser maior que zero");
-        }
+        ProdutoValidator.validarQuantidadeEstoque(quantidade);
         if (this.quantidade < quantidade) {
-            throw new EstoqueInsuficienteException("A quantidade do produto não está disponível no estoque");
+            throw new EstoqueInsuficienteException(
+                    "A quantidade do produto não está disponível no estoque"
+            );
         }
         this.quantidade -= quantidade;
+    }
+
+    public static ProdutoEntity create(String nome, BigDecimal preco, Integer quantidade, LocalDateTime dataValidade) {
+        ProdutoEntity produto = new ProdutoEntity();
+        produto.update(nome, preco, quantidade, dataValidade);
+        return produto;
+    }
+
+    public void update(String nome, BigDecimal preco, Integer quantidade, LocalDateTime dataValidade) {
+        ProdutoValidator.validarDados(nome, preco, quantidade);
+        this.nome = nome;
+        this.preco = preco;
+        this.quantidade = quantidade;
+        this.dataValidade = dataValidade;
     }
 
     @PrePersist
