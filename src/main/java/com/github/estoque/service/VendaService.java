@@ -1,12 +1,12 @@
 package com.github.estoque.service;
 
 import com.github.estoque.dto.VendaDTO;
-
-import java.util.List;
+import com.github.estoque.dto.filters.VendaFilter;
+import com.github.estoque.dto.pagination.PageRequest;
+import com.github.estoque.dto.pagination.PageResponse;
 
 public interface VendaService {
-    List<VendaDTO> listAll();
+    PageResponse<VendaDTO> findByFilters(VendaFilter filters, PageRequest pageRequest);
     VendaDTO findById(Long id);
-    void save(VendaDTO novaVenda);
-    List<VendaDTO> filterVendasPorOrdenacao(String order);
+    VendaDTO save(VendaDTO novaVenda);
 }

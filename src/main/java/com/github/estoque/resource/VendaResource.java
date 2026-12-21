@@ -1,50 +1,45 @@
 package com.github.estoque.resource;
 
 import com.github.estoque.dto.VendaDTO;
+import com.github.estoque.dto.filters.VendaFilter;
+import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.service.VendaService;
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
-import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
-
-import java.util.List;
+import jakarta.ws.rs.core.UriInfo;
+import lombok.AllArgsConstructor;
 
 @Path("/venda")
 @Authenticated
+@AllArgsConstructor
 public class VendaResource {
 
-    @Inject
-    VendaService service;
+    private final VendaService vendaService;
 
     @GET
     @RolesAllowed({"admin", "user"})
-    public Response exibirVendas() {
-        List<VendaDTO> vendas = service.listAll();
-        return Response.ok(vendas).build();
+    public Response findByFilters(@BeanParam VendaFilter filters, @BeanParam PageRequest pageRequest) {
+        return Response.ok(vendaService.findByFilters(filters, pageRequest)).build();
     }
 
     @GET
     @Path("/{id}")
     @RolesAllowed({"admin", "user"})
-    public Response exibirVendaById(@PathParam("id") Long id) {
-        VendaDTO vendaById = service.findById(id);
-        return Response.ok(vendaById).build();
-    }
-
-    @GET
-    @Path("/list")
-    @RolesAllowed({"admin", "user"})
-    public Response filtrarVendas(@QueryParam("order") String order) {
-        List<VendaDTO> maioresVendas = service.filterVendasPorOrdenacao(order);
-        return Response.ok(maioresVendas).build();
+    public Response findById(@PathParam("id") Long id) {
+        var venda = vendaService.findById(id);
+        return Response.ok(venda).build();
     }
 
     @POST
     @RolesAllowed({"admin", "user"})
-    public Response registrarVenda(VendaDTO venda) {
-        service.save(venda);
-        return Response.status(Response.Status.CREATED).build();
+    public Response save(@Context UriInfo uriInfo, @Valid VendaDTO venda) {
+        var response = vendaService.save(venda);
+        var location = uriInfo.getAbsolutePathBuilder().path(response.id().toString()).build();
+        return Response.created(location).entity(response).build();
     }
 
 }

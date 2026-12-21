@@ -51,7 +51,7 @@ class ProdutoResourceTest {
 
     @Test
     @TestSecurity(user = "jose", roles = {"admin", "user"})
-    void testCadastrarProdutoComAutorizacao() {
+    void testSaveComAutorizacao() {
         given()
                 .contentType(ContentType.JSON)
                 .body(generateProdutoJson("Coxinha", new BigDecimal("5.00"), 2))
@@ -61,7 +61,7 @@ class ProdutoResourceTest {
 
     @Test
     @TestSecurity(user = "alice", roles = "user")
-    void testCadastrarProdutoSemAutorizacao() {
+    void testSaveSemAutorizacao() {
         given()
                 .contentType(ContentType.JSON)
                 .body(generateProdutoJson("Copo de café", new BigDecimal("1.00"), 1))
@@ -71,7 +71,7 @@ class ProdutoResourceTest {
 
     @Test
     @TestSecurity(user = "jose", roles = {"admin", "user"})
-    void testAtualizarProdutoComAutorizacao() {
+    void testUpdateComAutorizacao() {
         given()
                 .contentType(ContentType.JSON)
                 .body(generateProdutoJson("Biscoito", new BigDecimal("3.50"), 1))
@@ -81,7 +81,7 @@ class ProdutoResourceTest {
 
     @Test
     @TestSecurity(user = "alice", roles = "user")
-    void testAtualizarProdutoSemAutorizacao() {
+    void testUpdateSemAutorizacao() {
         given()
                 .contentType(ContentType.JSON)
                 .body(generateProdutoJson("Refrigerante", new BigDecimal("10.00"), 1))

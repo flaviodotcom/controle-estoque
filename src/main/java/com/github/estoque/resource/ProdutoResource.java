@@ -1,80 +1,77 @@
 package com.github.estoque.resource;
 
 import com.github.estoque.dto.ProdutoDTO;
+import com.github.estoque.dto.filters.ProdutoFilter;
+import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.service.ProdutoService;
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
-import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
-import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
-
-import java.util.List;
+import jakarta.ws.rs.core.UriInfo;
+import lombok.AllArgsConstructor;
 
 @Path("/estoque")
 @Authenticated
+@AllArgsConstructor
 public class ProdutoResource {
-    @Inject
-    ProdutoService service;
 
+    private final ProdutoService produtoService;
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"admin", "user"})
-    public Response exibirProdutos() {
-        List<ProdutoDTO> produtos = service.listAll();
+    public Response findByFilters(@BeanParam ProdutoFilter filters, @BeanParam PageRequest pageRequest) {
+        var produtos = produtoService.findByFilters(filters, pageRequest);
         return Response.ok().entity(produtos).build();
     }
 
     @GET
     @Path("/{id}")
     @RolesAllowed({"admin", "user"})
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response exibirProdutoPorId(@PathParam("id") Long id) {
-        ProdutoDTO produtos = service.findById(id);
+    public Response findById(@PathParam("id") Long id) {
+        var produtos = produtoService.findById(id);
         return Response.ok().entity(produtos).build();
     }
 
     @POST
-    @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed("admin")
-    public Response cadastrarProduto(@Valid ProdutoDTO produtoDTO) {
-        service.save(produtoDTO);
-        return Response.status(Response.Status.CREATED).build();
+    public Response save(@Context UriInfo uriInfo, @Valid ProdutoDTO produtoDTO) {
+        var response = produtoService.save(produtoDTO);
+        var location = uriInfo.getAbsolutePathBuilder().path(response.id().toString()).build();
+        return Response.created(location).entity(response).build();
     }
 
     @PUT
     @Path("/{id}")
-    @Produces(MediaType.APPLICATION_JSON)
-    @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed("admin")
-    public Response atualizarProduto(@PathParam("id") Long id, @Valid ProdutoDTO produto) {
-        service.update(id, produto);
+    public Response update(@PathParam("id") Long id, @Valid ProdutoDTO produto) {
+        produtoService.update(id, produto);
+        return Response.noContent().build();
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @RolesAllowed("admin")
+    public Response delete(@PathParam("id") Long id) {
+        produtoService.delete(id);
         return Response.noContent().build();
     }
 
     @GET
     @Path("/vencimento")
-    @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"admin", "user"})
     public Response produtosPertoDoVencimento() {
-        List<ProdutoDTO> produtos = service.vencimentoChegando();
-        if (produtos.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).entity("Nenhum produto com vencimento próximo").build();
-        }
+        var produtos = produtoService.vencimentoChegando();
         return Response.ok().entity(produtos).build();
     }
 
     @GET
     @Path("/vencidos")
-    @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"admin", "user"})
     public Response produtosVencidos() {
-        List<ProdutoDTO> produtos = service.produtosVencidos();
-        if (produtos.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).entity("Nenhum produto vencido em estoque").build();
-        }
+        var produtos = produtoService.produtosVencidos();
         return Response.ok().entity(produtos).build();
     }
 }

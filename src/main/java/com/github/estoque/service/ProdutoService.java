@@ -1,20 +1,23 @@
 package com.github.estoque.service;
 
 import com.github.estoque.dto.ProdutoDTO;
-
-import java.util.List;
+import com.github.estoque.dto.filters.ProdutoFilter;
+import com.github.estoque.dto.pagination.PageRequest;
+import com.github.estoque.dto.pagination.PageResponse;
 
 public interface ProdutoService {
 
-    void save(ProdutoDTO produto);
+    ProdutoDTO save(ProdutoDTO produto);
 
-    List<ProdutoDTO> listAll();
+    PageResponse<ProdutoDTO> findByFilters(ProdutoFilter filters, PageRequest pageRequest);
 
     ProdutoDTO findById(Long id);
 
     void update(Long id, ProdutoDTO produto);
 
-    List<ProdutoDTO> vencimentoChegando();
+    void delete(Long id);
 
-    List<ProdutoDTO> produtosVencidos();
+    PageResponse<ProdutoDTO> vencimentoChegando();
+
+    PageResponse<ProdutoDTO> produtosVencidos();
 }

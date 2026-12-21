@@ -1,71 +1,59 @@
 package com.github.estoque.service.impl;
 
 import com.github.estoque.dto.VendaDTO;
-import com.github.estoque.entity.ProdutoEntity;
+import com.github.estoque.dto.filters.VendaFilter;
+import com.github.estoque.dto.pagination.PageRequest;
+import com.github.estoque.dto.pagination.PageResponse;
 import com.github.estoque.entity.VendaEntity;
 import com.github.estoque.mapper.VendaMapper;
+import com.github.estoque.repository.ProdutoRepository;
+import com.github.estoque.repository.VendaRepository;
 import com.github.estoque.service.VendaService;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
+import lombok.AllArgsConstructor;
 
-import java.util.List;
-
-import static com.github.estoque.entity.ProdutoEntity.findBy;
-
+@AllArgsConstructor
 @ApplicationScoped
 public class VendaServiceImpl implements VendaService {
 
-    @Inject
-    VendaMapper mapper;
-
+    private final VendaMapper mapper;
+    private final VendaRepository vendaRepository;
+    private final ProdutoRepository produtoRepository;
 
     @Override
-    public List<VendaDTO> listAll() {
-        List<VendaEntity> vendas = VendaEntity.listAll();
-        return mapper.toDTO(vendas);
+    public PageResponse<VendaDTO> findByFilters(VendaFilter filters, PageRequest pageRequest) {
+        return PageResponse.from(
+                vendaRepository.findByFilters(filters, pageRequest),
+                pageRequest
+        ).map(mapper::toDTO);
     }
 
     @Override
     public VendaDTO findById(Long id) {
-        VendaEntity venda = (VendaEntity) VendaEntity.findByIdOptional(id)
-                .orElseThrow(() -> new NotFoundException("Venda não encontrada com o ID: " + id));
-
-        return mapper.toDTO(venda);
+        return vendaRepository.findByIdOptional(id)
+                .map(mapper::toDTO)
+                .orElseThrow(NotFoundException::new);
     }
 
     /**
      * Registra a venda no banco de dados.
      * Atualiza o estoque quando o produto é vendido.
      *
-     * @param novaVenda Produto a ser vendido.
+     * @param novaVenda Dados da nova venda.
      */
     @Override
-    @Transactional
-    public void save(VendaDTO novaVenda) {
-        VendaEntity venda = mapper.toEntity(novaVenda);
-        ProdutoEntity produtoEmEstoque = findBy(venda.produto.id);
-
-        Integer qntdProduto = produtoEmEstoque.quantidade;
-        Integer qntdVenda = venda.quantidade;
-
-        if (qntdProduto < qntdVenda) {
-            throw new IllegalArgumentException("A quantidade do produto não está disponível no estoque");
+    @Transactional(rollbackOn = Exception.class)
+    public VendaDTO save(VendaDTO novaVenda) {
+        var produto = produtoRepository.findById(novaVenda.produto().id());
+        if (produto == null) {
+            throw new EntityNotFoundException("Produto não encontrado");
         }
-
-        produtoEmEstoque.setQuantidade(qntdProduto - qntdVenda);
-        venda.setProduto(produtoEmEstoque);
-
+        produto.reduzirEstoque(novaVenda.quantidade());
+        var venda = new VendaEntity(produto, novaVenda.quantidade());
         venda.persist();
-        produtoEmEstoque.persist();
-    }
-
-    @Override
-    public List<VendaDTO> filterVendasPorOrdenacao(String order) {
-        String ordenacao = order.equalsIgnoreCase("ASC") ? "ASC" : "DESC";
-        List<VendaEntity> venda = VendaEntity.find("ORDER BY total " + ordenacao).list();
         return mapper.toDTO(venda);
     }
-
 }
