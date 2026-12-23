@@ -14,28 +14,28 @@ import jakarta.ws.rs.core.UriInfo;
 import lombok.AllArgsConstructor;
 
 @Path("/venda")
-@Authenticated
+//@Authenticated
 @AllArgsConstructor
 public class VendaResource {
 
     private final VendaService vendaService;
 
     @GET
-    @RolesAllowed({"admin", "user"})
+//    @RolesAllowed({"admin", "user"})
     public Response findByFilters(@BeanParam VendaFilter filters, @BeanParam PageRequest pageRequest) {
         return Response.ok(vendaService.findByFilters(filters, pageRequest)).build();
     }
 
     @GET
     @Path("/{id}")
-    @RolesAllowed({"admin", "user"})
+//    @RolesAllowed({"admin", "user"})
     public Response findById(@PathParam("id") Long id) {
         var venda = vendaService.findById(id);
         return Response.ok(venda).build();
     }
 
     @POST
-    @RolesAllowed({"admin", "user"})
+//    @RolesAllowed({"admin", "user"})
     public Response save(@Context UriInfo uriInfo, @Valid VendaRequest venda) {
         var response = vendaService.save(venda);
         var location = uriInfo.getAbsolutePathBuilder().path(response.id().toString()).build();

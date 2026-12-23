@@ -14,14 +14,13 @@ import jakarta.ws.rs.core.UriInfo;
 import lombok.AllArgsConstructor;
 
 @Path("/estoque")
-@Authenticated
+//@Authenticated
 @AllArgsConstructor
 public class ProdutoResource {
 
     private final ProdutoService produtoService;
 
     @GET
-    @RolesAllowed({"admin", "user"})
     public Response findByFilters(@BeanParam ProdutoFilter filters, @BeanParam PageRequest pageRequest) {
         var produtos = produtoService.findByFilters(filters, pageRequest);
         return Response.ok().entity(produtos).build();
@@ -29,14 +28,14 @@ public class ProdutoResource {
 
     @GET
     @Path("/{id}")
-    @RolesAllowed({"admin", "user"})
+//    @RolesAllowed({"admin", "user"})
     public Response findById(@PathParam("id") Long id) {
         var produtos = produtoService.findById(id);
         return Response.ok().entity(produtos).build();
     }
 
     @POST
-    @RolesAllowed("admin")
+//    @RolesAllowed("admin")
     public Response save(@Context UriInfo uriInfo, @Valid ProdutoRequest produtoDTO) {
         var response = produtoService.save(produtoDTO);
         var location = uriInfo.getAbsolutePathBuilder().path(response.id().toString()).build();
@@ -45,7 +44,7 @@ public class ProdutoResource {
 
     @PUT
     @Path("/{id}")
-    @RolesAllowed("admin")
+//    @RolesAllowed("admin")
     public Response update(@PathParam("id") Long id, @Valid ProdutoRequest produto) {
         produtoService.update(id, produto);
         return Response.noContent().build();
@@ -53,7 +52,7 @@ public class ProdutoResource {
 
     @DELETE
     @Path("/{id}")
-    @RolesAllowed("admin")
+//    @RolesAllowed("admin")
     public Response delete(@PathParam("id") Long id) {
         produtoService.delete(id);
         return Response.noContent().build();
@@ -61,7 +60,7 @@ public class ProdutoResource {
 
     @GET
     @Path("/vencimento")
-    @RolesAllowed({"admin", "user"})
+//    @RolesAllowed({"admin", "user"})
     public Response produtosPertoDoVencimento() {
         var produtos = produtoService.vencimentoChegando();
         return Response.ok().entity(produtos).build();
@@ -69,7 +68,7 @@ public class ProdutoResource {
 
     @GET
     @Path("/vencidos")
-    @RolesAllowed({"admin", "user"})
+//    @RolesAllowed({"admin", "user"})
     public Response produtosVencidos() {
         var produtos = produtoService.produtosVencidos();
         return Response.ok().entity(produtos).build();
