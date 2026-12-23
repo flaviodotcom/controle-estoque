@@ -1,0 +1,8 @@
+#!/bin/bash
+
+set -euo pipefail
+
+echo "Starting Quarkus application..."
+
+exec java ${JAVA_OPTS:-} ${JAVA_OPTS_APPEND:-} \
+    -jar /deployments/quarkus-app/quarkus-run.jar

@@ -1,0 +1,19 @@
+#!/bin/bash
+
+set -euo pipefail
+
+echo "Starting Quarkus application build..."
+
+cd "${S2I_SOURCE_DIR:-/tmp/src}"
+
+mvn clean package -DskipTests
+
+DEPLOYMENTS_DIR="${S2I_TARGET_DEPLOYMENTS_DIR:-/deployments}"
+
+echo "Copying Quarkus application to ${DEPLOYMENTS_DIR}..."
+
+mkdir -p "${DEPLOYMENTS_DIR}"
+
+cp -a target/quarkus-app "${DEPLOYMENTS_DIR}/"
+
+echo "Quarkus application build completed successfully."
