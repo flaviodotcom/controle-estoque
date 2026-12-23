@@ -1,6 +1,5 @@
 package com.github.estoque.entity;
 
-import com.github.estoque.exception.QuantidadeInvalidaException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -8,6 +7,8 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -16,24 +17,32 @@ import java.util.Objects;
 @Table(name = "venda")
 public class VendaEntity extends BaseEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "produto_id", nullable = false)
-    private ProdutoEntity produto;
-
-    @Column(nullable = false)
-    private Integer quantidade;
+    @OneToMany(mappedBy = "venda", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ItemVendaEntity> itens = new ArrayList<>();
 
     @Column(name = "data_venda", nullable = false)
     private LocalDateTime dataVenda;
 
     @Column(nullable = false, precision = 19, scale = 2)
-    private BigDecimal total;
+    private BigDecimal total = BigDecimal.ZERO;
 
-    public VendaEntity(ProdutoEntity produto, Integer quantidade) {
-        this.produto = Objects.requireNonNull(produto);
-        this.quantidade = Objects.requireNonNull(quantidade);
-        if (quantidade <= 0) throw new QuantidadeInvalidaException("A quantidade deve ser maior que zero");
-        this.dataVenda = LocalDateTime.now();
-        this.total = produto.getPreco().multiply(BigDecimal.valueOf(quantidade));
+    public static VendaEntity create() {
+        VendaEntity venda = new VendaEntity();
+        venda.dataVenda = LocalDateTime.now();
+        return venda;
+    }
+
+    public void addItem(ProdutoEntity produto, Integer quantidade) {
+        Objects.requireNonNull(produto, "O produto é obrigatório");
+        produto.reduzirEstoque(quantidade);
+        var item = new ItemVendaEntity(this, produto, quantidade);
+        this.itens.add(item);
+        recalcularTotal();
+    }
+
+    private void recalcularTotal() {
+        this.total = itens.stream()
+                .map(ItemVendaEntity::getSubtotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

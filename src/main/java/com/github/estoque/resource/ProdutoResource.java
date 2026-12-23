@@ -1,6 +1,6 @@
 package com.github.estoque.resource;
 
-import com.github.estoque.dto.ProdutoDTO;
+import com.github.estoque.dto.ProdutoRequest;
 import com.github.estoque.dto.filters.ProdutoFilter;
 import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.service.ProdutoService;
@@ -37,7 +37,7 @@ public class ProdutoResource {
 
     @POST
     @RolesAllowed("admin")
-    public Response save(@Context UriInfo uriInfo, @Valid ProdutoDTO produtoDTO) {
+    public Response save(@Context UriInfo uriInfo, @Valid ProdutoRequest produtoDTO) {
         var response = produtoService.save(produtoDTO);
         var location = uriInfo.getAbsolutePathBuilder().path(response.id().toString()).build();
         return Response.created(location).entity(response).build();
@@ -46,7 +46,7 @@ public class ProdutoResource {
     @PUT
     @Path("/{id}")
     @RolesAllowed("admin")
-    public Response update(@PathParam("id") Long id, @Valid ProdutoDTO produto) {
+    public Response update(@PathParam("id") Long id, @Valid ProdutoRequest produto) {
         produtoService.update(id, produto);
         return Response.noContent().build();
     }

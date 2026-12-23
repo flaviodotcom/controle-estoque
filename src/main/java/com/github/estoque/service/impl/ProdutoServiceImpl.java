@@ -1,12 +1,12 @@
 package com.github.estoque.service.impl;
 
-import com.github.estoque.dto.ProdutoDTO;
+import com.github.estoque.dto.ProdutoRequest;
+import com.github.estoque.dto.ProdutoResponse;
 import com.github.estoque.dto.filters.ProdutoFilter;
 import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.dto.pagination.PageResponse;
 import com.github.estoque.entity.ProdutoEntity;
 import com.github.estoque.enumeration.SortDirection;
-import com.github.estoque.exception.DataCadastroAlteracaoException;
 import com.github.estoque.mapper.ProdutoMapper;
 import com.github.estoque.repository.ProdutoRepository;
 import com.github.estoque.service.ProdutoService;
@@ -25,7 +25,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     private final ProdutoMapper mapper;
 
     @Override
-    public PageResponse<ProdutoDTO> findByFilters(ProdutoFilter filters, PageRequest pageRequest) {
+    public PageResponse<ProdutoResponse> findByFilters(ProdutoFilter filters, PageRequest pageRequest) {
         return PageResponse.from(
                 produtoRepository.findByFilters(filters, pageRequest),
                 pageRequest
@@ -33,7 +33,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
-    public ProdutoDTO findById(Long id) {
+    public ProdutoResponse findById(Long id) {
         return produtoRepository.findByIdOptional(id)
                 .map(mapper::toDTO)
                 .orElseThrow(NotFoundException::new);
@@ -46,7 +46,7 @@ public class ProdutoServiceImpl implements ProdutoService {
 
     @Override
     @Transactional(rollbackOn = Exception.class)
-    public ProdutoDTO save(ProdutoDTO produto) {
+    public ProdutoResponse save(ProdutoRequest produto) {
         var produtoEntity = mapper.toEntity(produto);
         produtoRepository.persist(produtoEntity);
         return mapper.toDTO(produtoEntity);
@@ -54,12 +54,9 @@ public class ProdutoServiceImpl implements ProdutoService {
 
     @Override
     @Transactional(rollbackOn = Exception.class)
-    public void update(Long id, ProdutoDTO produtoDTO) {
-        if (produtoDTO.dataCadastro() != null) {
-            throw new DataCadastroAlteracaoException("Não é possível alterar a data de cadastro de um produto");
-        }
+    public void update(Long id, ProdutoRequest produtoRequest) {
         var produto = produtoRepository.findById(id);
-        mapper.updateEntity(produtoDTO, produto);
+        mapper.updateEntity(produtoRequest, produto);
     }
 
     @Override
@@ -70,8 +67,8 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
-    public PageResponse<ProdutoDTO> vencimentoChegando() {
-        LocalDateTime now = LocalDateTime.now();
+    public PageResponse<ProdutoResponse> vencimentoChegando() {
+        var now = LocalDateTime.now();
         return buscarPorValidade(
                 ProdutoFilter.builder()
                         .dataValidadeInicio(now)
@@ -81,7 +78,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
-    public PageResponse<ProdutoDTO> produtosVencidos() {
+    public PageResponse<ProdutoResponse> produtosVencidos() {
         return buscarPorValidade(
                 ProdutoFilter.builder()
                         .dataValidadeFim(LocalDateTime.now())
@@ -89,8 +86,8 @@ public class ProdutoServiceImpl implements ProdutoService {
         );
     }
 
-    private PageResponse<ProdutoDTO> buscarPorValidade(ProdutoFilter filters) {
-        PageRequest pageRequest = new PageRequest(
+    private PageResponse<ProdutoResponse> buscarPorValidade(ProdutoFilter filters) {
+        var pageRequest = new PageRequest(
                 0,
                 Integer.MAX_VALUE,
                 "dataValidade",

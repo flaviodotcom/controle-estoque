@@ -1,15 +1,17 @@
 package com.github.estoque.entity.validator;
 
+import com.github.estoque.exception.DataCadastroAlteracaoException;
 import com.github.estoque.exception.QuantidadeInvalidaException;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public final class ProdutoValidator {
 
-    public static void validarDados(String nome, BigDecimal preco, Integer quantidade) {
+    public static void validarDados(String nome, BigDecimal preco, Integer quantidade, LocalDateTime dataCadastro) {
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("O nome do produto é obrigatório");
         }
@@ -18,6 +20,9 @@ public final class ProdutoValidator {
         }
         if (quantidade == null || quantidade < 0) {
             throw new QuantidadeInvalidaException("A quantidade não pode ser negativa");
+        }
+        if (dataCadastro != null) {
+            throw new DataCadastroAlteracaoException("Não é possível alterar a data de cadastro de um produto");
         }
     }
 

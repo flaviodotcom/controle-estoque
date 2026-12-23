@@ -25,8 +25,8 @@ public record PageRequest(
         if (page < 0) {
             throw new IllegalArgumentException("A página não pode ser negativa");
         }
-        if (size <= 0 || size > 100) {
-            throw new IllegalArgumentException("O tamanho deve estar entre 1 e 100");
+        if (size <= 0) {
+            throw new IllegalArgumentException("O tamanho não pode ser menor que zero");
         }
         sort = sort == null ? SortDirection.DESC : sort;
     }

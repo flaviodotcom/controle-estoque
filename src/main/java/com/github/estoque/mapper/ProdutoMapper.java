@@ -1,18 +1,19 @@
 package com.github.estoque.mapper;
 
-import com.github.estoque.dto.ProdutoDTO;
+import com.github.estoque.dto.ProdutoRequest;
+import com.github.estoque.dto.ProdutoResponse;
 import com.github.estoque.entity.ProdutoEntity;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class ProdutoMapper {
 
-    public ProdutoDTO toDTO(ProdutoEntity entity) {
+    public ProdutoResponse toDTO(ProdutoEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        return ProdutoDTO.builder()
+        return ProdutoResponse.builder()
                 .id(entity.getId())
                 .nome(entity.getNome())
                 .preco(entity.getPreco())
@@ -22,23 +23,25 @@ public class ProdutoMapper {
                 .build();
     }
 
-    public ProdutoEntity toEntity(ProdutoDTO dto) {
-        if (dto == null) return null;
+    public ProdutoEntity toEntity(ProdutoRequest produto) {
+        if (produto == null) return null;
         return ProdutoEntity.create(
-                dto.nome(),
-                dto.preco(),
-                dto.quantidade(),
-                dto.dataValidade()
+                produto.nome(),
+                produto.preco(),
+                produto.quantidade(),
+                produto.dataValidade(),
+                produto.dataCadastro()
         );
     }
 
-    public void updateEntity(ProdutoDTO dto, ProdutoEntity entity) {
-        if (dto == null || entity == null) return;
+    public void updateEntity(ProdutoRequest produto, ProdutoEntity entity) {
+        if (produto == null || entity == null) return;
         entity.update(
-                dto.nome(),
-                dto.preco(),
-                dto.quantidade(),
-                dto.dataValidade()
+                produto.nome(),
+                produto.preco(),
+                produto.quantidade(),
+                produto.dataValidade(),
+                produto.dataCadastro()
         );
     }
 }

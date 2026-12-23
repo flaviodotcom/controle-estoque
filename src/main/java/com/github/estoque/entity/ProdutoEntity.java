@@ -46,21 +46,21 @@ public class ProdutoEntity extends BaseEntity {
     public void reduzirEstoque(Integer quantidade) {
         ProdutoValidator.validarQuantidadeEstoque(quantidade);
         if (this.quantidade < quantidade) {
-            throw new EstoqueInsuficienteException(
-                    "A quantidade do produto não está disponível no estoque"
-            );
+            throw new EstoqueInsuficienteException("A quantidade do produto não está disponível no estoque");
         }
         this.quantidade -= quantidade;
     }
 
-    public static ProdutoEntity create(String nome, BigDecimal preco, Integer quantidade, LocalDateTime dataValidade) {
+    public static ProdutoEntity create(String nome, BigDecimal preco, Integer quantidade,
+                                       LocalDateTime dataValidade, LocalDateTime dataCadastro) {
         ProdutoEntity produto = new ProdutoEntity();
-        produto.update(nome, preco, quantidade, dataValidade);
+        produto.update(nome, preco, quantidade, dataValidade, dataCadastro);
         return produto;
     }
 
-    public void update(String nome, BigDecimal preco, Integer quantidade, LocalDateTime dataValidade) {
-        ProdutoValidator.validarDados(nome, preco, quantidade);
+    public void update(String nome, BigDecimal preco, Integer quantidade, LocalDateTime dataValidade,
+                       LocalDateTime dataCadastro) {
+        ProdutoValidator.validarDados(nome, preco, quantidade, dataCadastro);
         this.nome = nome;
         this.preco = preco;
         this.quantidade = quantidade;
@@ -69,7 +69,7 @@ public class ProdutoEntity extends BaseEntity {
 
     @PrePersist
     public void prePersist() {
-        if (this.dataCadastro == null) {
+        if (this.dataCadastro == null || this.id == null) {
             this.dataCadastro = LocalDateTime.now();
         }
     }

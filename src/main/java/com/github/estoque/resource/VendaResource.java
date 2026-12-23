@@ -1,6 +1,6 @@
 package com.github.estoque.resource;
 
-import com.github.estoque.dto.VendaDTO;
+import com.github.estoque.dto.VendaRequest;
 import com.github.estoque.dto.filters.VendaFilter;
 import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.service.VendaService;
@@ -36,7 +36,7 @@ public class VendaResource {
 
     @POST
     @RolesAllowed({"admin", "user"})
-    public Response save(@Context UriInfo uriInfo, @Valid VendaDTO venda) {
+    public Response save(@Context UriInfo uriInfo, @Valid VendaRequest venda) {
         var response = vendaService.save(venda);
         var location = uriInfo.getAbsolutePathBuilder().path(response.id().toString()).build();
         return Response.created(location).entity(response).build();

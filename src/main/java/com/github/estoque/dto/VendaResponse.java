@@ -1,16 +1,15 @@
 package com.github.estoque.dto;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Builder
-public record VendaDTO(
+public record VendaResponse(
         Long id,
-        @NotNull ProdutoDTO produto,
-        Integer quantidade,
+        List<ItemVendaResponse> itens,
         LocalDateTime dataVenda,
         BigDecimal total
 ) {}

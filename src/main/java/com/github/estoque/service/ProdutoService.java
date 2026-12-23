@@ -1,6 +1,7 @@
 package com.github.estoque.service;
 
-import com.github.estoque.dto.ProdutoDTO;
+import com.github.estoque.dto.ProdutoRequest;
+import com.github.estoque.dto.ProdutoResponse;
 import com.github.estoque.dto.filters.ProdutoFilter;
 import com.github.estoque.dto.pagination.PageRequest;
 import com.github.estoque.dto.pagination.PageResponse;
@@ -8,19 +9,19 @@ import com.github.estoque.entity.ProdutoEntity;
 
 public interface ProdutoService {
 
-    ProdutoDTO save(ProdutoDTO produto);
+    ProdutoResponse save(ProdutoRequest produto);
 
-    PageResponse<ProdutoDTO> findByFilters(ProdutoFilter filters, PageRequest pageRequest);
+    PageResponse<ProdutoResponse> findByFilters(ProdutoFilter filters, PageRequest pageRequest);
 
-    ProdutoDTO findById(Long id);
+    ProdutoResponse findById(Long id);
 
     ProdutoEntity findByIdInternal(Long id);
 
-    void update(Long id, ProdutoDTO produto);
+    void update(Long id, ProdutoRequest produto);
 
     void delete(Long id);
 
-    PageResponse<ProdutoDTO> vencimentoChegando();
+    PageResponse<ProdutoResponse> vencimentoChegando();
 
-    PageResponse<ProdutoDTO> produtosVencidos();
+    PageResponse<ProdutoResponse> produtosVencidos();
 }
